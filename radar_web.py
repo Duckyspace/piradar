@@ -290,7 +290,6 @@ html,body{height:100%;background:#010406;overflow:hidden;
  <div class="clk"><span class="dot"></span><span id="clk">--:--:--</span></div></div>
 <div class="panel dock"><div class="hd"><b id="cnt">0</b> TRACKING &middot; 120&deg; FOV &middot; 8M</div>
  <div class="actl"><button id="am">&minus;</button><b>ALERT &lt; <span id="ar">1.5</span>m</b><button id="ap">+</button></div>
- <div id="list" class="chips"></div>
  <button id="upd" class="updbtn">&#8635; update</button></div>
 <div class="alertbox" id="alert"></div>
 <div class="abar" id="abar">&#9888; PROXIMITY ALERT</div>
@@ -316,14 +315,7 @@ _ub.onclick=async function(){
  }catch(e){_ub.textContent='\u2717';setTimeout(function(){_ub.textContent=o;_ub.disabled=false;},2500);}
 };
 function renderList(){
- const arr=[...T].sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y));
- document.getElementById('list').innerHTML=arr.map(function(t){
-  const d=(Math.hypot(t.x,t.y)/1000).toFixed(1);
-  const sp=(Math.hypot(t.vx,t.vy)/1000).toFixed(1);
-  const st=t.static?'IDLE':sp+' m/s';
-  return '<div class="chip'+(t.static?' idle':'')+'"><span class="cd"></span>#'+t.id+' <b>'+d+'m</b> <i>'+st+'</i></div>';
- }).join('');
- document.getElementById('cnt').textContent=arr.filter(function(t){return !t.static}).length;
+ document.getElementById('cnt').textContent=T.filter(function(t){return !t.static}).length;
 }
 async function poll(){try{T=await(await fetch('/data')).json();renderList();}catch(e){}setTimeout(poll,60)}poll();
 function proj(wx,wy){return [AX+wx*SC, AY-wy*SC];}
