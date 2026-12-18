@@ -8,7 +8,7 @@ P0_V = 4000000.0      # initial velocity variance
 MAX_SPEED = 10000.0   # mm/s gate (~10 m/s): reject teleport jumps
 MATCH = 900
 TTL = 0.45
-MIN_HITS = 3
+MIN_HITS = 4          # frames a target must persist before it shows (ghost reject)
 MOVE_THRESH = 220     # mm/s: below this a contact reads as still (no fake motion)
 STATIC_SECONDS = 25
 TRAIL_LEN = 34
@@ -16,6 +16,9 @@ RANGE = 8000
 FOV_LIMIT = 60.0
 MIN_R = 700.0
 ENGINE_HZ = 25.0
+# Hardware zone filter: sensor only reports targets inside this front box (mm):
+# (x1, y1, x2, y2) with x = left/right (neg = left), y = distance ahead. [] disables.
+DEFAULT_ZONE = [(-3000, 300, 3000, 5000)]
 
 @dataclass
 class Target:
@@ -434,7 +437,7 @@ def main():
     ap.add_argument("--zone", default=None,
                     help="hardware zone filter: 'off' to clear, or 'x1,y1,x2,y2' mm (e.g. -3000,200,3000,6000)")
     a = ap.parse_args()
-    zone = None
+    zone = DEFAULT_ZONE
     if a.zone is not None:
         if a.zone.strip().lower() == "off":
             zone = []
